@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kobweb.application)
     alias(libs.plugins.kobwebx.markdown)
+    alias(libs.plugins.serialization.plugin)
 }
 
 group = "com.example.blogmultiplatform"
@@ -14,6 +15,8 @@ kobweb {
     app {
         index {
             description.set("Powered by Kobweb")
+
+
         }
     }
 }
@@ -21,12 +24,16 @@ kobweb {
 kotlin {
     // This example is frontend only. However, for a fullstack app, you can uncomment the includeServer parameter
     // and the `jvmMain` source set below.
-    configAsKobwebApplication("blogmultiplatform" /*, includeServer = true*/)
+    configAsKobwebApplication("blogmultiplatform" , includeServer = true)
 
     sourceSets {
-//        commonMain.dependencies {
-//          // Add shared dependencies between JS and JVM here if building a fullstack app
-//        }
+        val commonMain by getting {
+            dependencies {
+//                implementation(compose.runtime)
+                implementation(libs.kotlinx.serialization)
+//                implementation(project(":shared"))
+            }
+        }
 
         jsMain.dependencies {
             implementation(libs.compose.runtime)
@@ -39,9 +46,12 @@ kotlin {
             implementation(libs.kobwebx.markdown)
         }
 
-        // Uncomment the following if you pass `includeServer = true` into the `configAsKobwebApplication` call.
-//        jvmMain.dependencies {
-//            compileOnly(libs.kobweb.api) // Provided by Kobweb backend at runtime
-//        }
+        val jvmMain by getting {
+            dependencies {
+                implementation(libs.kobweb.api)
+                implementation(libs.mongodb.kotlin.driver)
+                implementation(libs.kotlinx.serialization)
+            }
+        }
     }
 }

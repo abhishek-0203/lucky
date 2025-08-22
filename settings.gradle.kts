@@ -1,6 +1,8 @@
 pluginManagement {
     repositories {
+        google()
         gradlePluginPortal()
+        mavenCentral()
     }
 }
 
@@ -30,3 +32,4 @@ gradle.settingsEvaluated {
 rootProject.name = "blogmultiplatform"
 
 include(":site")
+//include(":shared")
