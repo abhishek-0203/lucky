@@ -1,6 +1,6 @@
 package com.example.blogmultiplatform.models
 
-//import com.example.shared.Category
+import com.example.shared.Category
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -13,7 +13,7 @@ data class Post(
     val subtitle: String,
     val thumbnail: String,
     val content: String,
-//    val category: Category,
+    val category: Category,
     val popular: Boolean = false,
     val main: Boolean = false,
     val sponsored: Boolean = false
@@ -28,7 +28,7 @@ data class PostWithoutDetails(
     val title: String,
     val subtitle: String,
     val thumbnail: String,
-//    val category: Category,
+    val category: Category,
     val popular: Boolean = false,
     val main: Boolean = false,
     val sponsored: Boolean = false

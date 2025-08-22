@@ -28,10 +28,16 @@ fun initMongoDB(ctx: InitApiContext) {
 }
 
 class MongoDB(private val context: InitApiContext) : MongoRepository {
-    // For testing with a localhost.
-//    private val client = MongoClient.create()
-    // For a remote mongo database.
-    private val client = MongoClient.create(System.getenv("MONGODB_URI"))
+    // For a remote mongo database, fallback to localhost if env var is missing.
+    private val client = run {
+        val uri = System.getenv("MONGODB_URI")
+        if (uri.isNullOrBlank()) {
+            println("Warning: MONGODB_URI environment variable not set. Falling back to localhost.")
+            MongoClient.create() // Defaults to localhost
+        } else {
+            MongoClient.create(uri)
+        }
+    }
 
     private val database = client.getDatabase(DATABASE_NAME)
     private val userCollection = database.getCollection<User>("user")
