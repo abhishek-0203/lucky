@@ -2,6 +2,7 @@ package com.example.blogmultiplatform.api
 
 import com.example.blogmultiplatform.data.MongoDB
 import com.example.blogmultiplatform.models.User
+import com.example.blogmultiplatform.models.UserCheckResponse
 import com.example.blogmultiplatform.models.UserWithoutPassword
 import com.varabyte.kobweb.api.Api
 import com.varabyte.kobweb.api.ApiContext
@@ -9,13 +10,29 @@ import com.varabyte.kobweb.api.data.getValue
 import com.varabyte.kobweb.api.http.setBodyText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+
+val userCheckResponseModule = SerializersModule {
+    polymorphic(UserCheckResponse::class) {
+        subclass(UserCheckResponse.Success::class)
+        subclass(UserCheckResponse.Error::class)
+    }
+}
+
+val customJson = Json {
+    serializersModule = userCheckResponseModule
+    classDiscriminator = "type"
+    ignoreUnknownKeys = true
+}
 
 @Api(routeOverride = "usercheck")
 suspend fun userCheck(context: ApiContext) {
     try {
-        val userRequest =
+            val userRequest =
             context.req.body?.decodeToString()?.let { Json.decodeFromString<User>(it) }
         val user = userRequest?.let {
             context.data.getValue<MongoDB>().checkUserExistence(
@@ -24,15 +41,19 @@ suspend fun userCheck(context: ApiContext) {
         }
         if (user != null) {
             context.res.setBodyText(
-                Json.encodeToString(
-                    UserWithoutPassword(_id = user._id, username = user.username)
+                customJson.encodeToString(
+                    UserCheckResponse.Success(UserWithoutPassword(_id = user._id, username = user.username))
                 )
             )
         } else {
-            context.res.setBodyText(Json.encodeToString("User doesn't exist."))
+            context.res.setBodyText(
+                customJson.encodeToString(UserCheckResponse.Error("User doesn't exist."))
+            )
         }
     } catch (e: Exception) {
-        context.res.setBodyText(Json.encodeToString(e.message))
+        context.res.setBodyText(
+            customJson.encodeToString(UserCheckResponse.Error(e.message ?: "Unknown error"))
+        )
     }
 }
 

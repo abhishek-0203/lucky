@@ -161,7 +161,7 @@ fun HomePage() {
             },
             onClick = { context.router.navigateTo(Screen.PostPage.getPost(id = it)) }
         )
-        NewsletterSection(breakpoint = breakpoint)
-        FooterSection()
+//        NewsletterSection(breakpoint = breakpoint)
+       // FooterSection()
     }
 }

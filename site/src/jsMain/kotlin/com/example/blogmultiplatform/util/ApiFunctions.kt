@@ -13,22 +13,48 @@ import com.example.blogmultiplatform.models.Post
 import com.example.blogmultiplatform.models.RandomJoke
 import com.example.blogmultiplatform.models.User
 import com.example.blogmultiplatform.models.UserWithoutPassword
+import com.example.blogmultiplatform.models.UserCheckResponse
 import com.varabyte.kobweb.browser.api
 import com.varabyte.kobweb.browser.http.http
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
 import org.w3c.dom.get
 import org.w3c.dom.set
 import kotlin.js.Date
 
+val userCheckResponseModule = SerializersModule {
+    polymorphic(UserCheckResponse::class) {
+        subclass(UserCheckResponse.Success::class)
+        subclass(UserCheckResponse.Error::class)
+    }
+}
+
+val customJson = Json {
+    ignoreUnknownKeys = true
+    serializersModule = userCheckResponseModule
+    classDiscriminator = "type" // Optional, but recommended for sealed classes
+}
+
 suspend fun checkUserExistence(user: User): UserWithoutPassword? {
     return try {
-        window.api.tryPost(
+        val response = window.api.tryPost(
             apiPath = "usercheck",
             body = Json.encodeToString(user).encodeToByteArray()
-        )?.decodeToString().parseData()
+        )?.decodeToString()?.parseData<UserCheckResponse>()
+        when (response) {
+            is UserCheckResponse.Success -> response.user
+            is UserCheckResponse.Error -> {
+                println("CURRENT_USER")
+                println(response.message)
+                null
+            }
+            else -> null
+        }
     } catch (e: Exception) {
         println("CURRENT_USER")
         println(e.message)
@@ -247,5 +273,5 @@ suspend fun subscribeToNewsletter(newsletter: Newsletter): String {
 }
 
 inline fun <reified T> String?.parseData(): T {
-    return Json.decodeFromString(this.toString())
+    return customJson.decodeFromString(this.toString())
 }

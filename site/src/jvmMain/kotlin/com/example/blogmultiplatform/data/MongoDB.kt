@@ -30,7 +30,9 @@ fun initMongoDB(ctx: InitApiContext) {
 class MongoDB(private val context: InitApiContext) : MongoRepository {
     // For a remote mongo database, fallback to localhost if env var is missing.
     private val client = run {
-        val uri = System.getenv("MONGODB_URI")
+//        val uri = System.getenv("MONGODB_URI")
+//        val uri = "mongodb://admin:TnFJkSdMXf16fIUa@SG-south-helper-8925-75900.servers.mongodirector.com:27017/admin"
+        val uri = "mongodb+srv://abhisheksfs6892:csS9PX9q1Tx76GMp@cluster0.rhaswg4.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
         if (uri.isNullOrBlank()) {
             println("Warning: MONGODB_URI environment variable not set. Falling back to localhost.")
             MongoClient.create() // Defaults to localhost
@@ -155,6 +157,7 @@ class MongoDB(private val context: InitApiContext) : MongoRepository {
     }
 
     override suspend fun checkUserExistence(user: User): User? {
+        println("Called checkUserExistence with user: $user")
         return try {
             userCollection
                 .find(
